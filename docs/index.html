@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Skillet: a robot skills framework that connects perception, symbolic grounding, parameterized skills, planning and learning across Isaac Lab, MuJoCo and real Kinova arms. Skillet is the infrastructure behind the OHCAM action model learning experiments.">
+  <meta name="keywords" content="Skillet, robot skills, task and motion planning, action model learning, SAM3, Isaac Lab, MuJoCo, Kinova Kortex, PDDL, OHCAM">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skillet</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/skillet.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="#top"><span class="icon"><i class="fas fa-home"></i></span></a>
+      <a class="navbar-item" href="#overview">Overview</a>
+      <a class="navbar-item" href="#paper">The Paper</a>
+      <a class="navbar-item" href="#support">How Skillet Supports It</a>
+      <a class="navbar-item" href="#backends">Backends</a>
+      <a class="navbar-item" href="#beyond">Beyond the Paper</a>
+      <a class="navbar-item" href="#BibTeX">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ===================================================== HERO -->
+<section class="hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 skillet-title">Skillet</h1>
+          <p class="is-size-5 skillet-tagline">
+            A robot skills framework that takes a robot from camera pixels to symbolic state, plans, and
+            parameterized skills, with one interface for <b>Isaac&nbsp;Lab</b>, <b>MuJoCo</b>, and real
+            <b>Kinova</b> arms through <b>Kortex</b> or ROS&nbsp;2.
+          </p>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Jeff Jewett,</span>
+            <span class="author-block">Will Solow,</span>
+            <span class="author-block">Sandhya Saisubramanian</span>
+          </div>
+          <div class="is-size-6 publication-authors">
+            <span class="author-block">Intelligent and Reliable Autonomous Systems (IRAS) Lab, Oregon State University</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://github.com/Intelligent-Reliable-Autonomous-Systems/Robot-Skills"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2608.30955"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>OHCAM Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2608.30955"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+          <div class="paper-banner">
+            <span class="icon"><i class="fas fa-flask"></i></span>
+            Skillet is the software infrastructure behind the hardware experiments in
+            <a href="https://arxiv.org/abs/2608.30955"><i>Learning Action Models with Conditional and Quantified
+            Effects via Uncertainty-Guided Exploration</i></a> (Jewett, Solow &amp; Saisubramanian, 2026).
+            This page describes the framework. The learning algorithm is described in the paper.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="sk-figure">
+        <video class="sk-video" autoplay muted loop playsinline preload="metadata"
+               poster="./static/images/posters/plan_execute.jpg">
+          <source src="./static/videos/plan_execute.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          <b>The full Skillet loop on a real Kinova arm.</b> RGB-D frames are segmented with SAM3 (boxes and
+          masks), lifted into a 3D scene, and grounded into symbolic predicates (<i>Current State</i>). A
+          planner finds a sequence of actions that reaches the <i>Goal</i>, and each action runs as a
+          parameterized skill (<i>Current Action</i>).
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================================================== OVERVIEW -->
+<section class="section" id="overview">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <p class="section-kicker">Overview</p>
+        <h2 class="title is-3">From Pixels to Plans to Motion</h2>
+        <div class="content has-text-justified lead-text">
+          <p>
+            Symbolic planners reason over facts like <code>on(red_block, blue_block)</code>. Robots see
+            pixels and send joint commands. Skillet connects the two. It segments the scene, estimates object
+            poses, grounds PDDL predicates from geometry, and runs each symbolic action as a skill whose
+            parameters refer to scene objects. The same skills and agents run on a simulator or on hardware
+            by swapping the environment.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline" role="list" aria-label="Skillet pipeline">
+      <div class="pipe-step" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-camera fa-lg"></i></span>
+        <h4>Sense</h4>
+        <p>RGB-D from a RealSense or a simulated camera, with AprilTag camera localization</p>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipe-step" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-eye fa-lg"></i></span>
+        <h4>Perceive</h4>
+        <p>SAM3 segmentation by concept name, then segmented point clouds and object poses</p>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipe-step" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-project-diagram fa-lg"></i></span>
+        <h4>Ground</h4>
+        <p>Geometric tests turn poses into predicates such as <code>on</code>, <code>grasping</code>, <code>occupied</code></p>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipe-step is-paper" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-brain fa-lg"></i></span>
+        <h4>Plan / Learn</h4>
+        <p>Unified Planning over PDDL, or an exploration agent such as OHCAM</p>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipe-step" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-hand-paper fa-lg"></i></span>
+        <h4>Act</h4>
+        <p>Parameterized skills (pick, place, drag, wipe, squeeze) built on IK and OSC controllers</p>
+      </div>
+      <div class="pipe-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipe-step" role="listitem">
+        <span class="icon is-medium"><i class="fas fa-robot fa-lg"></i></span>
+        <h4>Any Backend</h4>
+        <p>Kortex, ROS&nbsp;2, Isaac&nbsp;Lab, or MuJoCo behind a single batched environment API</p>
+      </div>
+    </div>
+    <p class="pipeline-legend">
+      <span class="legend-dot" style="background:#c2410c"></span>Skillet infrastructure
+      <span class="legend-dot" style="background:#1d4ed8"></span>Where the paper's learning algorithm plugs in
+    </p>
+  </div>
+</section>
+
+
+<!-- ===================================================== THE PAPER -->
+<section class="section is-tinted" id="paper">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <p class="section-kicker">The research Skillet supports</p>
+        <h2 class="title is-3">Learning Action Models with Conditional and Quantified Effects</h2>
+      </div>
+    </div>
+
+    <div class="content has-text-justified">
+      <p>
+        A planner is only as good as its action model, the preconditions and effects of each action. Many
+        real actions have effects that depend on context. Dragging a magnetic block also pulls the block
+        stuck to it. Placing a wet sponge makes the surface below it wet. Squeezing a sponge releases water
+        onto <i>whatever</i> it is hovering over. These are <b>conditional</b> and <b>quantified</b> effects.
+        Most action model learners either cannot represent them or become intractable when they try.
+      </p>
+      <p>
+        The paper introduces <b>OHCAM</b> (Online Hypothesis-Driven Conditional Action Model Learning), which
+        learns these models online from a small number of interactions:
+      </p>
+      <ul class="paper-points">
+        <li><b>Belief over hypotheses.</b> It keeps a set of candidate models, scored by a simplicity prior and
+            a likelihood that tolerates noisy observations.</li>
+        <li><b>Grow only when needed.</b> It starts with simple hypotheses and adds conditions only when the data
+            contradicts them, which keeps the search tractable.</li>
+        <li><b>Uncertainty-guided exploration.</b> It picks the next action where the leading hypotheses disagree
+            most, so each action is informative.</li>
+      </ul>
+      <p>
+        OHCAM is evaluated on six benchmark planning domains. It solves more tasks than the baselines, needs
+        fewer samples, and is more robust to observation noise. It is also tested on two tabletop domains with
+        a real Kinova arm, <b>MagnetBlocks</b> and <b>SpongeWorld</b>. Skillet runs those hardware experiments.
+      </p>
+    </div>
+
+    <div class="columns">
+      <div class="column is-half">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/magnet_exploration.jpg">
+            <source src="./static/videos/magnet_exploration.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <b>MagnetBlocks exploration</b><span class="speed-tag">4&times;</span>. The robot runs symbolic
+            actions on a mix of wooden (<b>W</b>) and magnetic (<b>M</b>) blocks. Magnetic blocks change what
+            pick and drag actually do, and the learner has to discover that from these interactions.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column is-half">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/sponge_wipe.jpg">
+            <source src="./static/videos/sponge_wipe.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <b>SpongeWorld.</b> A Kinova Gen3 with a Robotiq 2F-85 gripper picks a sponge and wipes a dirty
+            plate. In this domain, wetness spreads to surfaces and nearby objects can get knocked over, which
+            gives the actions conditional and quantified effects.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-7">
+        <figure class="sk-figure">
+          <img src="./static/images/ohcam_hardware_results.png"
+               alt="Bar chart of task completion rate on the MagnetBlocks and SpongeWorld hardware domains for Naive, OHCAM, Conditional-SAM, and Cluster&amp;Intersect, with before and after photos of each task.">
+          <figcaption>
+            <b>Hardware results from the paper.</b> Task completion on MagnetBlocks and SpongeWorld when
+            planning with each method's learned model, with example start and goal states.
+            See the <a href="https://arxiv.org/abs/2608.30955">paper</a> for the full setup.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column is-5">
+        <div class="paper-callout">
+          <h4><span class="icon"><i class="fas fa-link"></i></span> What the hardware experiments need</h4>
+          <p class="is-size-6">
+            Each interaction must become a transition (<i>s</i>, <i>a</i>, <i>s&prime;</i>) of symbolic states
+            and a grounded action. That requires perceiving objects, grounding predicates, running the chosen
+            action as a real motion, observing the result, and logging all of it. After learning, the model is
+            evaluated by planning with it and running the plan on the robot. The next section shows how Skillet
+            handles each step.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================================================== HOW SKILLET SUPPORTS IT -->
+<section class="section" id="support">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <p class="section-kicker">How Skillet supports the paper</p>
+        <h2 class="title is-3">The Components Behind Each Experiment</h2>
+      </div>
+    </div>
+
+    <!-- Perception -->
+    <div class="columns feature-row is-vcentered">
+      <div class="column is-6">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/perception_sam3.jpg">
+            <source src="./static/videos/perception_sam3.mp4" type="video/mp4">
+          </video>
+          <figcaption>Live perception window: RGB, depth, SAM3 instance masks, and the segmented point cloud in
+            the robot frame, updated while the arm stacks cubes.</figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <h3 class="title is-4"><span class="icon"><i class="fas fa-eye"></i></span> Perception Pipeline</h3>
+        <div class="content">
+          <p>
+            <code>SkilletPerception</code> polls the environment for RGB-D in a background thread and keeps a
+            live <code>Scene</code> of objects with poses.
+          </p>
+          <ul>
+            <li><b>Open-vocabulary segmentation.</b> SAM3 is prompted with the names of the objects in the scene
+                ("red block", "sponge", "plate"). SAM2 is also supported.</li>
+            <li><b>Segmented point clouds to object poses.</b> Masks are back-projected through depth and the
+                camera intrinsics, and each object's center is estimated in the world frame.</li>
+            <li><b>Camera localization.</b> An AprilTag on the table gives the camera-to-robot transform, so no
+                manual extrinsic calibration is needed.</li>
+            <li><b>Interchangeable reconstructors.</b> <code>sam3</code>, <code>april</code>,
+                <code>vlm</code>, <code>sam+vlm</code>, or <code>sim</code> (ground truth from a simulator).
+                Gemini and Qwen VLM clients can build the scene's object list from a task instruction.</li>
+          </ul>
+          <p class="code-path"><code>skillet/perception/</code> &middot; <code>reconstruction/sam_reconstructor.py</code> &middot; <code>localization/camera_localizer.py</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grounding -->
+    <div class="columns feature-row is-vcentered">
+      <div class="column is-6">
+        <h3 class="title is-4"><span class="icon"><i class="fas fa-project-diagram"></i></span> Object &amp; Predicate Grounding</h3>
+        <div class="content">
+          <p>
+            Perceived objects become PDDL objects, and geometric tests decide which predicates hold. The
+            symbolic state the learner sees is computed directly from what the camera observed.
+          </p>
+          <ul>
+            <li><b>Spatial predicates</b> from bounding boxes: <code>on</code>, <code>in</code>,
+                <code>hover</code>, <code>north-of</code>, <code>on-table</code>, <code>occupied</code>,
+                <code>obstructed-above</code>.</li>
+            <li><b>Robot predicates</b> from gripper state and pose: <code>grasping</code>,
+                <code>gripper-full</code>.</li>
+            <li><b>Size-relative tolerances.</b> Height and xy slack scale with object size, so the same tests
+                work for cubes, sponges, cans, and plates.</li>
+            <li><b>Skill-level grounding</b> checks an action's PDDL preconditions against the live scene before
+                it runs.</li>
+          </ul>
+          <p class="code-path"><code>skillet/planning/abstract/spatial_grounding.py</code> &middot; <code>skill_grounding.py</code> &middot; <code>skillet/planning/abstract_model.py</code></p>
+        </div>
+      </div>
+      <div class="column is-6">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/conditional_effect.jpg">
+            <source src="./static/videos/conditional_effect.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            Grounded state during MagnetBlocks data collection. Magnetic blocks can move together, so the
+            same action has different outcomes depending on the blocks involved. The grounded
+            <code>on</code> and <code>at_loc</code> facts before and after each action record these
+            conditional effects for the learner.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="columns feature-row is-vcentered">
+      <div class="column is-6">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/goal_stacking.jpg">
+            <source src="./static/videos/goal_stacking.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            Goal-directed stacking on a Kinova Gen3&nbsp;Lite<span class="speed-tag">2&times;</span>. Every
+            motion is an object-level pick or place skill. Its parameters are scene object IDs, which Skillet
+            resolves to the poses perception currently estimates.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <h3 class="title is-4"><span class="icon"><i class="fas fa-hand-paper"></i></span> Parameterized Skills</h3>
+        <div class="content">
+          <p>
+            Skills are typed, stateful options with explicit observation, action, and parameter specs, and a
+            status of <i>running</i>, <i>success</i>, or <i>failed</i>. They come in three layers:
+          </p>
+          <ul>
+            <li><b>Low level:</b> reach, orient, gripper, joint position.</li>
+            <li><b>High level:</b> pick, place, drag, push, hover, wipe, squeeze, rotate, and inspect, each
+                parameterized by a target pose.</li>
+            <li><b>Object level:</b> <code>pick_block</code>, <code>place_block</code>,
+                <code>drag_block</code>, <code>wipe_surface</code>, <code>squeeze_obj</code>, each
+                parameterized by scene object IDs, so a PDDL action like
+                <code>(pick red_block blue_block)</code> maps directly to a motion.</li>
+          </ul>
+          <p>
+            Skills run on swappable low-level policies (differential IK, operational-space control, TCP
+            Cartesian, twist, joint position, or a learned RL or VLA policy). <code>CheckedSkill</code>
+            returns typed failure reasons such as precondition, grasp, IK, or timeout failures.
+          </p>
+          <p class="code-path"><code>skillet/core/skill.py</code> &middot; <code>skillet/skill/{low_level,high_level,object_level}/</code> &middot; <code>skillet/skill/policy/</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Planning & learning loop -->
+    <div class="columns feature-row is-vcentered">
+      <div class="column is-6">
+        <h3 class="title is-4"><span class="icon"><i class="fas fa-sync-alt"></i></span> Planning &amp; Active Learning Loop</h3>
+        <div class="content">
+          <p>
+            An <code>AbstractModel</code> wraps a PDDL domain in a Unified Planning problem whose initial state
+            comes from perception. Agents then decide what to do next:
+          </p>
+          <ul>
+            <li><b><code>PlanningAgent</code></b> plans to a goal with an anytime planner and runs each step through
+                an action-to-skill map. The paper uses this to evaluate learned models.</li>
+            <li><b>Exploration agents</b> choose one action at a time, run it, re-perceive, and report the
+                transition and whether the action was applicable. The OHCAM learner and a random baseline both
+                plug into this interface.</li>
+            <li><b>Goals in three forms:</b> a PDDL problem file, a PDDL goal string, or natural language
+                translated to PDDL by an LLM (Gemini or Claude). A small GUI lets you type goals during live
+                demos.</li>
+          </ul>
+          <p class="code-path"><code>skillet/agents/tamp.py</code> &middot; <code>skillet/agents/orcam_agent.py</code> &middot; <code>skillet/planning/llm.py</code> &middot; <code>skillet_tasks/pddl_tasks/</code></p>
+        </div>
+      </div>
+      <div class="column is-6">
+        <figure class="sk-figure">
+          <video class="sk-video" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/exploration_pipeline.jpg">
+            <source src="./static/videos/exploration_pipeline.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            An exploration run on hardware<span class="speed-tag">4&times;</span>. Each action is chosen from
+            the current grounded state, run as a skill, and followed by a fresh perception update, which
+            yields one labeled transition for the learner.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Logging -->
+    <div class="columns is-centered">
+      <div class="column is-10">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-database"></i></span> Logging &amp; Traces</h4>
+          <p>
+            <code>SkilletDataLogger</code> records RGB-D, TCP pose, gripper state, the parsed scene, the
+            active skill and its status, and the symbolic state, action, and applicability at every step. It
+            writes PDDL traces that offline learners can read and replay, and it renders the dashboard videos
+            on this page. Domains and evaluation problems for MagnetBlocks (<code>blocks-world</code>) and
+            SpongeWorld (<code>clean-world</code>) are in <code>skillet_tasks/pddl_tasks/</code>.
+          </p>
+          <p class="code-path"><code>skillet/logging/data_collector.py</code> &middot; <code>skillet/planning/abstract/trace_io.py</code> &middot; <code>skillet/logging/pddl_trace_replayer.py</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================================================== BACKENDS -->
+<section class="section is-tinted" id="backends">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <p class="section-kicker">One API, many robots</p>
+        <h2 class="title is-3">Clean Interfaces to Isaac, MuJoCo, and Kinova Kortex</h2>
+        <div class="content has-text-justified">
+          <p>
+            Every backend is a Gymnasium environment wrapped by <code>SkilletEnv</code>, a batched environment
+            with a common set of robot quantities: joint state, TCP pose, Jacobians, and mass matrices.
+            Observation and action <i>specs</i> (for example <code>"rgbd-gripper"</code> or
+            <code>"tcp_cart"</code>) let skills request exactly the data and control mode they need. Skills,
+            perception, and agents are written once and run on any of these backends.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-multiline">
+      <div class="column is-half">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-plug"></i></span> Kinova Kortex</h4>
+          <p>Drives Gen3 and Gen3&nbsp;Lite arms directly through the Kortex API, without ROS. This is the path used
+            for the paper's hardware experiments.</p>
+          <span class="tag is-light">Kortex-Gen3-v0</span><span class="tag is-light">Kortex-Gen3Lite-v0</span>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-cubes"></i></span> NVIDIA Isaac Lab</h4>
+          <p>Manager-based and direct RL environments with many GPU-parallel copies, simulated cameras,
+            and a Gen3 + Robotiq 2F-85 asset.</p>
+          <span class="tag is-light">Gen3-Reach-v0</span><span class="tag is-light">Gen3-Reach-IK-Rel-v0</span>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-atom"></i></span> MuJoCo</h4>
+          <p>Lightweight manager-based and direct environments for Gen3 and Gen3&nbsp;Lite, including reach, lift,
+            and peg-in-hole tasks and a planning-ready inspection scene.</p>
+          <span class="tag is-light">Mj-Gen3-Lift-Cube-v0</span><span class="tag is-light">Mj-Gen3-Peg-In-Hole-v0</span>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-network-wired"></i></span> ROS&nbsp;2</h4>
+          <p>Native ROS&nbsp;2 or rosbridge websocket environments for setups that already run a ROS stack, with
+            RViz visualization and controller switching.</p>
+          <span class="tag is-light">Ros2Web-Gen3-v0</span>
+        </div>
+      </div>
+    </div>
+
+    <pre class="sk-code"><span class="c"># Same skills, perception and agent: only the environment factory changes.</span>
+env = create_kortex_env(<span class="s">"Kortex-Gen3-v0"</span>, cfg)      <span class="c"># or create_isaac_env / create_mj_env / create_ros2web_env</span>
+env = BatchToSingleWrapper(SkilletEnv(env))
+
+perception = SkilletPerception(env, scene, env.coerce_obs_spec(<span class="s">"rgbd-gripper"</span>), reconstructor=<span class="s">"sam3"</span>)
+perception.run_thread()
+
+arm  = TcpCartPolicy(env.batched_env.obs_spec_tcp_cart, env.batched_env.action_spec_tcp_cart)
+pick = PickObj2Skill(scene, PickSkill(reach_policy=arm))
+place = PlaceBlock3Skill(scene, PlaceSkill(reach_policy=arm))
+
+agent = PlanningAgent(scene, AbstractModel(domain_pddl, scene),
+                      action_to_skill_map={<span class="s">"pick"</span>: pick, <span class="s">"place"</span>: place})
+agent.execute(env, task_nl=<span class="s">"stack the red block on the blue block"</span>)</pre>
+    <p class="code-path has-text-centered">Simplified from <code>examples/kortex/kortex_plan.py</code> and <code>examples/experiments/</code>.</p>
+  </div>
+</section>
+
+
+<!-- ===================================================== BEYOND THE PAPER -->
+<section class="section" id="beyond">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <p class="section-kicker">Beyond the paper</p>
+        <h2 class="title is-3">More of What Skillet Can Do</h2>
+        <div class="content has-text-justified">
+          <p>
+            The OHCAM experiments use part of Skillet. The same environment and skill abstractions also
+            support reinforcement learning at scale, teleoperation, and learned low-level policies.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="column is-half">
+        <figure class="sk-figure">
+          <video class="sk-video is-16x9" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/isaac_parallel_reach.jpg">
+            <source src="./static/videos/isaac_parallel_reach.mp4" type="video/mp4">
+          </video>
+        </figure>
+        <h3 class="title is-5"><span class="icon"><i class="fas fa-th"></i></span> Parallelized RL Environments</h3>
+        <div class="content">
+          <p>
+            Hundreds of Kinova Gen3 reach environments trained in parallel in Isaac Sim. Skillet bundles RSL-RL
+            PPO runners for Isaac Lab (<code>isaac_train.py</code>) and MuJoCo (<code>mj_train.py</code>), a
+            <code>SkillEnvWrapper</code> for training in skill space, policy export, and play scripts that
+            deploy trained policies on ROS&nbsp;2 or Kortex hardware for sim-to-real.
+          </p>
+          <p class="code-path"><code>skillet/scripts/rl/</code> &middot; <code>skillet/rl/</code> &middot; <code>skillet/agents/s2r_agent.py</code></p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <figure class="sk-figure">
+          <video class="sk-video is-16x9" autoplay muted loop playsinline preload="none"
+                 poster="./static/images/posters/vr_teleop.jpg">
+            <source src="./static/videos/vr_teleop.mp4" type="video/mp4">
+          </video>
+        </figure>
+        <h3 class="title is-5"><span class="icon"><i class="fas fa-vr-cardboard"></i></span> VR Teleoperation</h3>
+        <div class="content">
+          <p>
+            An operator drives a Kinova arm in real time with a VR headset and hand controllers. The teleop
+            script works with any Skillet environment and takes keyboard, VR joystick, or VR headset input.
+            Controller data streams over ZeroMQ and is retargeted to end-effector commands, which is useful
+            for demonstrations and for recovery during experiments.
+          </p>
+          <p class="code-path"><code>skillet/scripts/teleop/kortex_teleop.py</code> &middot; <code>skillet/controllers/devices/</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-multiline">
+      <div class="column is-one-third">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-comment-dots"></i></span> Language to Goals</h4>
+          <p>An LLM translates natural-language instructions into PDDL goals using the domain and the current
+            grounded problem. Gemini and Claude are supported.</p>
+        </div>
+      </div>
+      <div class="column is-one-third">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-eye-dropper"></i></span> Learned Policies</h4>
+          <p>Skills can use a VLA policy served over HTTP, an RL policy, or the M2T2 grasp predictor in place
+            of analytic controllers.</p>
+        </div>
+      </div>
+      <div class="column is-one-third">
+        <div class="backend-card">
+          <h4><span class="icon"><i class="fas fa-search"></i></span> Inspection</h4>
+          <p>Viewpoint planning and VLM-based defect classification for inspect-then-sort pick-and-place tasks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================================================== BIBTEX -->
+<section class="section is-tinted" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <p>If Skillet supports your research, please cite the paper it was built for:</p>
+    <pre class="bibtex"><code>@article{jewett2026learning,
+  title         = {Learning Action Models with Conditional and Quantified Effects via Uncertainty-Guided Exploration},
+  author        = {Jewett, Jeffrey and Solow, William and Saisubramanian, Sandhya},
+  journal       = {arXiv preprint arXiv:2608.30955},
+  year          = {2026},
+  eprint        = {2608.30955},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  doi           = {10.48550/arXiv.2608.30955}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link external-link" href="https://github.com/Intelligent-Reliable-Autonomous-Systems/Robot-Skills" aria-label="Skillet on GitHub">
+        <i class="fab fa-github"></i>
+      </a>
+      &nbsp;
+      <a class="icon-link external-link" href="https://arxiv.org/abs/2608.30955" aria-label="OHCAM paper on arXiv">
+        <i class="ai ai-arxiv"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            Skillet is developed by the IRAS Lab at Oregon State University and released under the MIT license.
+            This website was built using the Nerfies <a href="https://github.com/nerfies/nerfies.github.io">source code</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar burger toggle (mobile).
+  document.querySelectorAll('.navbar-burger').forEach(function (burger) {
+    burger.addEventListener('click', function () {
+      burger.classList.toggle('is-active');
+      document.querySelectorAll('.navbar-menu').forEach(function (m) { m.classList.toggle('is-active'); });
+    });
+  });
+
+  // Load and play videos only while they are on screen, so the page stays light.
+  (function () {
+    var videos = document.querySelectorAll('video.sk-video');
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach(function (v) { v.preload = 'auto'; v.play().catch(function () {}); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (v.preload === 'none') { v.preload = 'auto'; v.load(); }
+          v.play().catch(function () {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+    videos.forEach(function (v) { io.observe(v); });
+  })();
+</script>
+
+</body>
+</html>
