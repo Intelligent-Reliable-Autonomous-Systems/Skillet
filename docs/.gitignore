@@ -1,4 +1,3 @@
 # The root .gitignore excludes *.png and *.mp4; keep the website's assets.
 !static/images/*.png
-!static/images/gui/*.png
 !static/videos/*.mp4

@@ -33,10 +33,10 @@
     <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
       <a class="navbar-item" href="#top"><span class="icon"><i class="fas fa-home"></i></span></a>
       <a class="navbar-item" href="#overview">Overview</a>
-      <a class="navbar-item" href="#paper">The Paper</a>
-      <a class="navbar-item" href="#support">How Skillet Supports It</a>
+      <a class="navbar-item" href="#paper">OHCAM Paper</a>
+      <a class="navbar-item" href="#support">Skillet</a>
       <a class="navbar-item" href="#backends">Backends</a>
-      <a class="navbar-item" href="#beyond">Beyond the Paper</a>
+      <a class="navbar-item" href="#beyond">Additional Features</a>
       <a class="navbar-item" href="#BibTeX">BibTeX</a>
     </div>
   </div>
@@ -376,7 +376,7 @@
             <source src="./static/videos/goal_stacking.mp4" type="video/mp4">
           </video>
           <figcaption>
-            Goal-directed stacking on a Kinova Gen3&nbsp;Lite<span class="speed-tag">2&times;</span>. Every
+            Goal-directed stacking on a Kinova Gen3<span class="speed-tag">2&times;</span>. Every
             motion is an object-level pick or place skill. Its parameters are scene object IDs, which Skillet
             resolves to the poses perception currently estimates.
           </figcaption>
@@ -400,10 +400,8 @@
           </ul>
           <p>
             Skills run on swappable low-level policies (differential IK, operational-space control, TCP
-            Cartesian, twist, joint position, or a learned RL or VLA policy). <code>CheckedSkill</code>
-            returns typed failure reasons such as precondition, grasp, IK, or timeout failures.
+            Cartesian, twist, joint position, or a learned RL or VLA policy).
           </p>
-          <p class="code-path"><code>skillet/core/skill.py</code> &middot; <code>skillet/skill/{low_level,high_level,object_level}/</code> &middot; <code>skillet/skill/policy/</code></p>
         </div>
       </div>
     </div>
@@ -418,16 +416,15 @@
             comes from perception. Agents then decide what to do next:
           </p>
           <ul>
-            <li><b><code>PlanningAgent</code></b> plans to a goal with an anytime planner and runs each step through
+            <li><b>Planning Agent</b> plans to a goal with an anytime planner and runs each step through
                 an action-to-skill map. The paper uses this to evaluate learned models.</li>
-            <li><b>Exploration agents</b> choose one action at a time, run it, re-perceive, and report the
+            <li><b>Exploration Agents</b> choose one action at a time, run it, re-perceive, and report the
                 transition and whether the action was applicable. The OHCAM learner and a random baseline both
                 plug into this interface.</li>
-            <li><b>Goals in three forms:</b> a PDDL problem file, a PDDL goal string, or natural language
+            <li><b>Goals in Three Forms:</b> a PDDL problem file, a PDDL goal string, or natural language
                 translated to PDDL by an LLM (Gemini or Claude). A small GUI lets you type goals during live
                 demos.</li>
           </ul>
-          <p class="code-path"><code>skillet/agents/tamp.py</code> &middot; <code>skillet/agents/orcam_agent.py</code> &middot; <code>skillet/planning/llm.py</code> &middot; <code>skillet_tasks/pddl_tasks/</code></p>
         </div>
       </div>
       <div class="column is-6">
@@ -454,10 +451,8 @@
             <code>SkilletDataLogger</code> records RGB-D, TCP pose, gripper state, the parsed scene, the
             active skill and its status, and the symbolic state, action, and applicability at every step. It
             writes PDDL traces that offline learners can read and replay, and it renders the dashboard videos
-            on this page. Domains and evaluation problems for MagnetBlocks (<code>blocks-world</code>) and
-            SpongeWorld (<code>clean-world</code>) are in <code>skillet_tasks/pddl_tasks/</code>.
+            on this page.
           </p>
-          <p class="code-path"><code>skillet/logging/data_collector.py</code> &middot; <code>skillet/planning/abstract/trace_io.py</code> &middot; <code>skillet/logging/pddl_trace_replayer.py</code></p>
         </div>
       </div>
     </div>
@@ -470,7 +465,6 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <p class="section-kicker">One API, many robots</p>
         <h2 class="title is-3">Clean Interfaces to Isaac, MuJoCo, and Kinova Kortex</h2>
         <div class="content has-text-justified">
           <p>
@@ -490,7 +484,6 @@
           <h4><span class="icon"><i class="fas fa-plug"></i></span> Kinova Kortex</h4>
           <p>Drives Gen3 and Gen3&nbsp;Lite arms directly through the Kortex API, without ROS. This is the path used
             for the paper's hardware experiments.</p>
-          <span class="tag is-light">Kortex-Gen3-v0</span><span class="tag is-light">Kortex-Gen3Lite-v0</span>
         </div>
       </div>
       <div class="column is-half">
@@ -498,7 +491,6 @@
           <h4><span class="icon"><i class="fas fa-cubes"></i></span> NVIDIA Isaac Lab</h4>
           <p>Manager-based and direct RL environments with many GPU-parallel copies, simulated cameras,
             and a Gen3 + Robotiq 2F-85 asset.</p>
-          <span class="tag is-light">Gen3-Reach-v0</span><span class="tag is-light">Gen3-Reach-IK-Rel-v0</span>
         </div>
       </div>
       <div class="column is-half">
@@ -506,7 +498,6 @@
           <h4><span class="icon"><i class="fas fa-atom"></i></span> MuJoCo</h4>
           <p>Lightweight manager-based and direct environments for Gen3 and Gen3&nbsp;Lite, including reach, lift,
             and peg-in-hole tasks and a planning-ready inspection scene.</p>
-          <span class="tag is-light">Mj-Gen3-Lift-Cube-v0</span><span class="tag is-light">Mj-Gen3-Peg-In-Hole-v0</span>
         </div>
       </div>
       <div class="column is-half">
@@ -514,7 +505,6 @@
           <h4><span class="icon"><i class="fas fa-network-wired"></i></span> ROS&nbsp;2</h4>
           <p>Native ROS&nbsp;2 or rosbridge websocket environments for setups that already run a ROS stack, with
             RViz visualization and controller switching.</p>
-          <span class="tag is-light">Ros2Web-Gen3-v0</span>
         </div>
       </div>
     </div>
@@ -533,7 +523,7 @@ place = PlaceBlock3Skill(scene, PlaceSkill(reach_policy=arm))
 agent = PlanningAgent(scene, AbstractModel(domain_pddl, scene),
                       action_to_skill_map={<span class="s">"pick"</span>: pick, <span class="s">"place"</span>: place})
 agent.execute(env, task_nl=<span class="s">"stack the red block on the blue block"</span>)</pre>
-    <p class="code-path has-text-centered">Simplified from <code>examples/kortex/kortex_plan.py</code> and <code>examples/experiments/</code>.</p>
+    <p class="code-path has-text-centered">Simplified from <code>examples/kortex/kortex_plan.py</code>.</p>
   </div>
 </section>
 
@@ -543,7 +533,6 @@ agent.execute(env, task_nl=<span class="s">"stack the red block on the blue bloc
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <p class="section-kicker">Beyond the paper</p>
         <h2 class="title is-3">More of What Skillet Can Do</h2>
         <div class="content has-text-justified">
           <p>
@@ -570,7 +559,6 @@ agent.execute(env, task_nl=<span class="s">"stack the red block on the blue bloc
             <code>SkillEnvWrapper</code> for training in skill space, policy export, and play scripts that
             deploy trained policies on ROS&nbsp;2 or Kortex hardware for sim-to-real.
           </p>
-          <p class="code-path"><code>skillet/scripts/rl/</code> &middot; <code>skillet/rl/</code> &middot; <code>skillet/agents/s2r_agent.py</code></p>
         </div>
       </div>
       <div class="column is-half">
@@ -588,32 +576,26 @@ agent.execute(env, task_nl=<span class="s">"stack the red block on the blue bloc
             Controller data streams over ZeroMQ and is retargeted to end-effector commands, which is useful
             for demonstrations and for recovery during experiments.
           </p>
-          <p class="code-path"><code>skillet/scripts/teleop/kortex_teleop.py</code> &middot; <code>skillet/controllers/devices/</code></p>
         </div>
       </div>
     </div>
 
     <div class="columns is-multiline">
-      <div class="column is-one-third">
+      <div class="column is-half">
         <div class="backend-card">
           <h4><span class="icon"><i class="fas fa-comment-dots"></i></span> Language to Goals</h4>
           <p>An LLM translates natural-language instructions into PDDL goals using the domain and the current
             grounded problem. Gemini and Claude are supported.</p>
         </div>
       </div>
-      <div class="column is-one-third">
+      <div class="column is-half">
         <div class="backend-card">
           <h4><span class="icon"><i class="fas fa-eye-dropper"></i></span> Learned Policies</h4>
           <p>Skills can use a VLA policy served over HTTP, an RL policy, or the M2T2 grasp predictor in place
             of analytic controllers.</p>
         </div>
       </div>
-      <div class="column is-one-third">
-        <div class="backend-card">
-          <h4><span class="icon"><i class="fas fa-search"></i></span> Inspection</h4>
-          <p>Viewpoint planning and VLM-based defect classification for inspect-then-sort pick-and-place tasks.</p>
-        </div>
-      </div>
+
     </div>
   </div>
 </section>
@@ -623,7 +605,6 @@ agent.execute(env, task_nl=<span class="s">"stack the red block on the blue bloc
 <section class="section is-tinted" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
-    <p>If Skillet supports your research, please cite the paper it was built for:</p>
     <pre class="bibtex"><code>@article{jewett2026learning,
   title         = {Learning Action Models with Conditional and Quantified Effects via Uncertainty-Guided Exploration},
   author        = {Jewett, Jeffrey and Solow, William and Saisubramanian, Sandhya},
