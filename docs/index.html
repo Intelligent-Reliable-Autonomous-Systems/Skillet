@@ -6,7 +6,7 @@
         content="Skillet: a robot skills framework that connects perception, symbolic grounding, parameterized skills, planning and learning across Isaac Lab, MuJoCo and real Kinova arms. Skillet is the infrastructure behind the OHCAM action model learning experiments.">
   <meta name="keywords" content="Skillet, robot skills, task and motion planning, action model learning, SAM3, Isaac Lab, MuJoCo, Kinova Kortex, PDDL, OHCAM">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Skillet</title>
+  <title>Skillet: A Symbolic Robot Skills Framework</title>
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
 
@@ -57,8 +57,8 @@
           </p>
 
           <div class="is-size-5 publication-authors">
-            <span class="author-block">Jeff Jewett,</span>
-            <span class="author-block">Will Solow,</span>
+            <span class="author-block">William Solow,</span>
+            <span class="author-block">Jeffrey Jewett,</span>
             <span class="author-block">Sandhya Saisubramanian</span>
           </div>
           <div class="is-size-6 publication-authors">
@@ -129,7 +129,6 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <p class="section-kicker">Overview</p>
         <h2 class="title is-3">From Pixels to Plans to Motion</h2>
         <div class="content has-text-justified lead-text">
           <p>
@@ -193,7 +192,6 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <p class="section-kicker">The research Skillet supports</p>
         <h2 class="title is-3">Learning Action Models with Conditional and Quantified Effects</h2>
       </div>
     </div>
@@ -288,7 +286,6 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <p class="section-kicker">How Skillet supports the paper</p>
         <h2 class="title is-3">The Components Behind Each Experiment</h2>
       </div>
     </div>
@@ -313,17 +310,15 @@
             live <code>Scene</code> of objects with poses.
           </p>
           <ul>
-            <li><b>Open-vocabulary segmentation.</b> SAM3 is prompted with the names of the objects in the scene
+            <li><b>Open-Vocabulary Segmentation.</b> SAM3 is prompted with the names of the objects in the scene
                 ("red block", "sponge", "plate"). SAM2 is also supported.</li>
-            <li><b>Segmented point clouds to object poses.</b> Masks are back-projected through depth and the
+            <li><b>Segmented Point Clouds to Object Poses.</b> Masks are back-projected through depth and the
                 camera intrinsics, and each object's center is estimated in the world frame.</li>
-            <li><b>Camera localization.</b> An AprilTag on the table gives the camera-to-robot transform, so no
+            <li><b>Camera Localization.</b> An AprilTag on the table gives the camera-to-robot transform, so no
                 manual extrinsic calibration is needed.</li>
-            <li><b>Interchangeable reconstructors.</b> <code>sam3</code>, <code>april</code>,
-                <code>vlm</code>, <code>sam+vlm</code>, or <code>sim</code> (ground truth from a simulator).
+            <li><b>Interchangeable Reconstructors.</b> 
                 Gemini and Qwen VLM clients can build the scene's object list from a task instruction.</li>
           </ul>
-          <p class="code-path"><code>skillet/perception/</code> &middot; <code>reconstruction/sam_reconstructor.py</code> &middot; <code>localization/camera_localizer.py</code></p>
         </div>
       </div>
     </div>
@@ -348,7 +343,6 @@
             <li><b>Skill-level grounding</b> checks an action's PDDL preconditions against the live scene before
                 it runs.</li>
           </ul>
-          <p class="code-path"><code>skillet/planning/abstract/spatial_grounding.py</code> &middot; <code>skill_grounding.py</code> &middot; <code>skillet/planning/abstract_model.py</code></p>
         </div>
       </div>
       <div class="column is-6">
@@ -470,8 +464,7 @@
           <p>
             Every backend is a Gymnasium environment wrapped by <code>SkilletEnv</code>, a batched environment
             with a common set of robot quantities: joint state, TCP pose, Jacobians, and mass matrices.
-            Observation and action <i>specs</i> (for example <code>"rgbd-gripper"</code> or
-            <code>"tcp_cart"</code>) let skills request exactly the data and control mode they need. Skills,
+            Observation and action <i>specs</i> let skills request exactly the data and control mode they need. Skills,
             perception, and agents are written once and run on any of these backends.
           </p>
         </div>
@@ -523,7 +516,6 @@ place = PlaceBlock3Skill(scene, PlaceSkill(reach_policy=arm))
 agent = PlanningAgent(scene, AbstractModel(domain_pddl, scene),
                       action_to_skill_map={<span class="s">"pick"</span>: pick, <span class="s">"place"</span>: place})
 agent.execute(env, task_nl=<span class="s">"stack the red block on the blue block"</span>)</pre>
-    <p class="code-path has-text-centered">Simplified from <code>examples/kortex/kortex_plan.py</code>.</p>
   </div>
 </section>
 
@@ -555,8 +547,8 @@ agent.execute(env, task_nl=<span class="s">"stack the red block on the blue bloc
         <div class="content">
           <p>
             Hundreds of Kinova Gen3 reach environments trained in parallel in Isaac Sim. Skillet bundles RSL-RL
-            PPO runners for Isaac Lab (<code>isaac_train.py</code>) and MuJoCo (<code>mj_train.py</code>), a
-            <code>SkillEnvWrapper</code> for training in skill space, policy export, and play scripts that
+            PPO runners for Isaac Lab and MuJoCo, a
+            wrapper for training in skill space, policy export, and play scripts that
             deploy trained policies on ROS&nbsp;2 or Kortex hardware for sim-to-real.
           </p>
         </div>
